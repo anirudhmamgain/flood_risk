@@ -59,6 +59,14 @@ async def fetch_severity(lat: float, lon: float, client: httpx.AsyncClient | Non
     """Returns (severity_index_0_100 or None, source_name, is_stale_fallback)."""
     settings = get_settings()
     cache = get_cache()
+    
+    # Ensure lat/lon are floats (handle edge case where they might be strings)
+    try:
+        lat = float(lat)
+        lon = float(lon)
+    except (ValueError, TypeError):
+        return None, "unavailable", True
+    
     cache_key = f"weather:{round(lat, 3)}:{round(lon, 3)}"
 
     cached = await cache.get(cache_key)

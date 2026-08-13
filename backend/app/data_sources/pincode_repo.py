@@ -21,8 +21,11 @@ from app.config import get_settings
 class PincodeRepo:
     def __init__(self):
         settings = get_settings()
-        pin_df = pd.read_csv(settings.pincodes_csv, dtype={"pincode": str})
+        pin_df = pd.read_csv(settings.pincodes_csv, dtype={"pincode": str, "latitude": float, "longitude": float})
         pin_df["pincode"] = pin_df["pincode"].str.zfill(6)
+        # Convert NA strings to NaN (pandas doesn't auto-convert "NA" to NaN for float columns)
+        pin_df["latitude"] = pd.to_numeric(pin_df["latitude"], errors="coerce")
+        pin_df["longitude"] = pd.to_numeric(pin_df["longitude"], errors="coerce")
 
         try:
             static_df = pd.read_csv(settings.static_features_csv, dtype={"pincode": str})
