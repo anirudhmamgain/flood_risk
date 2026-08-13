@@ -1,0 +1,59 @@
+# =========================================================================
+# Flood Severity Rule-Engine Weights
+# All weights within a group must sum to 1.0. group_weights must sum to 1.0.
+# Tune these based on domain/hydrology expert input per basin if needed -
+# this file can also be swapped per-state by passing --weights-file.
+# =========================================================================
+
+group_weights:
+  dynamic: 0.60   # real-time / near-real-time conditions
+  static: 0.40    # terrain & infrastructure vulnerability baseline
+
+dynamic:
+  river_gauge: 0.42      # (0.42 * 0.60 = 25% of total)
+  weather_severity: 0.42 # (0.42 * 0.60 = 25% of total)
+  soil_moisture: 0.16    # (0.16 * 0.60 = 10% of total)
+
+static:
+  urban_density: 0.25     # (0.25 * 0.40 = 10% of total)
+  elevation_slope: 0.25   # (0.25 * 0.40 = 10% of total)
+  drainage_quality: 0.25  # (0.25 * 0.40 = 10% of total)
+  water_proximity: 0.25   # (0.25 * 0.40 = 10% of total)
+
+# Risk category thresholds on the final 0-100 composite score
+risk_bands:
+  - { max: 25,  label: "Low",      color: "#2ecc71" }
+  - { max: 50,  label: "Moderate", color: "#f1c40f" }
+  - { max: 75,  label: "High",     color: "#e67e22" }
+  - { max: 101, label: "Severe",   color: "#e74c3c" }
+
+# Feature-specific rule parameters
+params:
+  river_gauge:
+    # score = clip((level - normal) / (danger - normal), 0, 1.3) capped at 1
+    danger_buffer_m: 0.5      # extra margin above "danger" level treated as still 1.0
+  weather_severity:
+    # expected input already 0-100 severity index from provider; scaled to 0-1
+    max_severity_index: 100
+  soil_moisture:
+    # volumetric soil moisture saturation fraction (0-1) used almost directly,
+    # with a soft knee above 0.8 (near-saturated soil sharply raises runoff risk)
+    saturation_knee: 0.8
+    knee_boost: 1.15
+  urban_density:
+    # persons / sq.km, percentile-normalized nationally (see normalize.py)
+    low_ref: 500
+    high_ref: 20000
+  elevation_slope:
+    # elevation in meters, slope in degrees
+    elevation_low_ref: 5      # near sea-level / delta -> high risk
+    elevation_high_ref: 300   # above this treated as low flood risk
+    slope_flat_deg: 1.0       # < this = poor natural drainage (pooling)
+    slope_steep_deg: 8.0      # > this = fast runoff, lower local pooling risk
+  drainage_quality:
+    # input 0 (very poor) - 1 (excellent) engineered/natural drainage index
+    invert: true
+  water_proximity:
+    # distance in meters to nearest river/lake/coast
+    near_ref_m: 300
+    far_ref_m: 5000
