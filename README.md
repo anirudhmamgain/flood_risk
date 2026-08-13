@@ -144,12 +144,4 @@ per dashboard visit isn't viable. Point a cron job at it, e.g. every 30 min:
 */30 * * * * cd /path/to/backend && .venv/bin/python scripts/precompute_heatmap.py
 ```
 
-## Notes
 
-- This is explicitly **not** a forecasting/ML model - every number in a
-  score's breakdown traces back to a documented rule and a configured
-  weight, which is what you asked for and is also what makes it auditable
-  for a public-facing risk dashboard.
-- The Leaflet mapping library is loaded via CDN in `index.html` - it's a
-  map-rendering library, not an app framework, and is the only third-party
-  JS in the frontend.
